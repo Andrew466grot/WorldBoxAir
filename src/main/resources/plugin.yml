@@ -1,0 +1,12 @@
+name: WorldBoxAirdrops
+version: 1.0.0
+main: me.worldbox.airdrops.WorldBoxAirdrops
+api-version: '1.21'
+commands:
+  wba:
+    description: Управление WorldBox Airdrops
+    usage: /wba <now|mode|status>
+    permission: worldboxairdrops.admin
+permissions:
+  worldboxairdrops.admin:
+    default: op

@@ -1,0 +1,9 @@
+interval-seconds: 1200
+radius: 1000
+despawn-seconds: 180
+mode: auto
+chances:
+  common: 80
+  rare: 15
+  epic: 4
+  legendary: 1
