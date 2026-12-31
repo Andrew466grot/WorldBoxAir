@@ -1,18 +1,11 @@
 package me.worldbox.rarity;
-
 import org.bukkit.ChatColor;
-
 public enum Rarity {
-    COMMON("Обычная", ChatColor.WHITE),
-    UNCOMMON("Необычная", ChatColor.GREEN),
-    RARE("Редкая", ChatColor.AQUA),
-    EPIC("Эпическая", ChatColor.LIGHT_PURPLE),
-    LEGENDARY("Легендарная", ChatColor.GOLD);
-
-    private final String display;
-    private final ChatColor color;
-    Rarity(String display, ChatColor color) { this.display = display; this.color = color; }
-    public String display() { return display; }
-    public ChatColor color() { return color; }
-    public String formatted() { return color + display + ChatColor.RESET; }
+ COMMON("Обычная",ChatColor.WHITE), UNCOMMON("Необычная",ChatColor.GREEN),
+ RARE("Редкая",ChatColor.AQUA), EPIC("Эпическая",ChatColor.LIGHT_PURPLE),
+ LEGENDARY("Легендарная",ChatColor.GOLD), MYTHIC("Мифическая",ChatColor.RED),
+ DIVINE("Божественная",ChatColor.YELLOW), COSMIC("Космическая",ChatColor.DARK_PURPLE);
+ private final String name; private final ChatColor color;
+ Rarity(String name,ChatColor color){this.name=name;this.color=color;}
+ public String formatted(){return color+name+ChatColor.RESET;}
 }

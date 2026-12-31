@@ -1,56 +1,36 @@
 package me.worldbox.rarity;
-
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.Container;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.persistence.PersistentDataType;
-
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
-
 public final class DropManager {
-    private final WorldBoxRarity plugin;
-    private final RarityManager rarityManager;
-    private final RewardManager rewards = new RewardManager();
-    private final NamespacedKey key;
-
-    public DropManager(WorldBoxRarity plugin, RarityManager rarityManager) {
-        this.plugin = plugin;
-        this.rarityManager = rarityManager;
-        this.key = new NamespacedKey(plugin, "airdrop");
-    }
-
-    public void spawn(Location center) {
-        World world = center.getWorld();
-        if (world == null) return;
-        int radius = Math.max(5, plugin.getConfig().getInt("airdrop.radius", 35));
-        int x = center.getBlockX() + ThreadLocalRandom.current().nextInt(-radius, radius + 1);
-        int z = center.getBlockZ() + ThreadLocalRandom.current().nextInt(-radius, radius + 1);
-        int y = world.getHighestBlockYAt(x, z) + 1;
-        Location location = new Location(world, x, y, z);
-        Block block = location.getBlock();
-        if (!block.getType().isAir()) block = world.getBlockAt(x, y + 1, z);
-        block.setType(Material.CHEST);
-        if (!(block.getState() instanceof Container container)) return;
-
-        Rarity rarity = rarityManager.roll();
-        container.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
-        container.update();
-        Inventory inventory = container.getInventory();
-        rewards.fill(inventory, rarity);
-
-        world.spawnParticle(Particle.HAPPY_VILLAGER, block.getLocation().add(0.5, 1, 0.5), 35, 0.5, 0.6, 0.5, 0.05);
-        world.playSound(block.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
-        if (plugin.getConfig().getBoolean("airdrop.announce", true)) {
-            Bukkit.broadcastMessage(ChatColor.DARK_GRAY + "[" + ChatColor.GOLD + "WorldBox" + ChatColor.DARK_GRAY + "] "
-                    + ChatColor.YELLOW + "Появилась поставка: " + rarity.formatted()
-                    + ChatColor.GRAY + " (" + x + ", " + y + ", " + z + ")");
-        }
-    }
-
-    public boolean isProtected(Block block) {
-        if (!plugin.getConfig().getBoolean("airdrop.protect-container", true)) return false;
-        if (!(block.getState() instanceof Container container)) return false;
-        return container.getPersistentDataContainer().has(key, PersistentDataType.BYTE);
-    }
+ private final WorldBoxRarity plugin; private final RarityManager rarities; private final RewardManager rewards=new RewardManager();
+ private final NamespacedKey key; private final List<Location> drops=new ArrayList<>();
+ public DropManager(WorldBoxRarity p,RarityManager r){plugin=p;rarities=r;key=new NamespacedKey(p,"airdrop");}
+ public void spawn(Location origin,boolean far){
+  World w=origin.getWorld();if(w==null)return;
+  String type=far?"far":"near",prefix="airdrop."+type+"-";
+  int min=plugin.getConfig().getInt(prefix+"min-distance",far?500:30),max=plugin.getConfig().getInt(prefix+"max-distance",far?1200:80);
+  if(max<min)max=min;
+  double a=ThreadLocalRandom.current().nextDouble(Math.PI*2);int d=ThreadLocalRandom.current().nextInt(min,max+1);
+  int x=origin.getBlockX()+(int)Math.round(Math.cos(a)*d),z=origin.getBlockZ()+(int)Math.round(Math.sin(a)*d);
+  int y=w.getHighestBlockYAt(x,z)+1;Block b=w.getBlockAt(x,y,z);
+  if(!b.getType().isAir()){b=w.getBlockAt(x,y+1,z);if(!b.getType().isAir()){Bukkit.broadcastMessage(ChatColor.RED+"Не удалось найти место для аирдропа.");return;}}
+  b.setType(Material.CHEST);if(!(b.getState() instanceof Container c))return;
+  Rarity rarity=rarities.roll();c.getPersistentDataContainer().set(key,PersistentDataType.BYTE,(byte)1);c.update();
+  Inventory inv=c.getInventory();rewards.fill(inv,rarity);Location loc=b.getLocation();drops.add(loc);
+  w.spawnParticle(Particle.END_ROD,loc.clone().add(.5,1.2,.5),45,.5,.8,.5,.03);
+  w.playSound(loc,Sound.UI_TOAST_CHALLENGE_COMPLETE,1f,1f);
+  if(plugin.getConfig().getBoolean("airdrop.announce",true))Bukkit.broadcastMessage(ChatColor.GOLD+"[WorldBox] "+ChatColor.YELLOW+"Аирдроп "+type+": "+rarity.formatted()+ChatColor.GRAY+" — "+x+", "+y+", "+z);
+ }
+ public Location nearest(Location from){return select(from,false);}
+ public Location farthest(Location from){return select(from,true);}
+ private Location select(Location from,boolean far){var stream=drops.stream().filter(l->l.getWorld()!=null&&l.getWorld().equals(from.getWorld()));var cmp=Comparator.comparingDouble(from::distanceSquared);return far?stream.max(cmp).orElse(null):stream.min(cmp).orElse(null);}
+ public boolean isProtected(Block b){
+  if(!plugin.getConfig().getBoolean("airdrop.protect-container",true)||!(b.getState() instanceof Container c))return false;
+  return c.getPersistentDataContainer().has(key,PersistentDataType.BYTE);
+ }
 }
