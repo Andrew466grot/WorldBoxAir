@@ -1,12 +1,14 @@
-name: WorldBoxAirdrops
+name: WorldBoxRarity
 version: 1.0.0
-main: me.worldbox.airdrops.WorldBoxAirdrops
+main: me.worldbox.rarity.WorldBoxRarity
 api-version: '1.21'
+author: WorldBox
+description: Rarity and airdrop system for WorldBox SMP
 commands:
-  wba:
-    description: Управление WorldBox Airdrops
-    usage: /wba <now|mode|status>
-    permission: worldboxairdrops.admin
+  wbr:
+    description: WorldBoxRarity main command
+    usage: /wbr <help|test|drop|reload>
+    permission: worldboxrarity.admin
 permissions:
-  worldboxairdrops.admin:
+  worldboxrarity.admin:
     default: op

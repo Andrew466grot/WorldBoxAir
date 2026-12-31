@@ -1,9 +1,12 @@
-interval-seconds: 1200
-radius: 1000
-despawn-seconds: 180
-mode: auto
-chances:
-  common: 80
-  rare: 15
-  epic: 4
-  legendary: 1
+# Вероятности должны в сумме давать 100.
+rarity-chances:
+  COMMON: 45
+  UNCOMMON: 25
+  RARE: 15
+  EPIC: 10
+  LEGENDARY: 5
+
+airdrop:
+  radius: 35
+  announce: true
+  protect-container: true
